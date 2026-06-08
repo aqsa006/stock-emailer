@@ -1,12 +1,10 @@
 import smtplib
-import schedule
-import time
+import yfinance as yf
 from email.message import EmailMessage
 from dotenv import load_dotenv
 import os
-import yfinance as yf
 
-load_dotenv()  # reads your .env file
+load_dotenv()
 
 SENDER   = os.getenv("EMAIL_SENDER")
 PASSWORD = os.getenv("EMAIL_PASSWORD")
@@ -40,27 +38,18 @@ High   : ${day_high}  |  Low: ${day_low}
     return summary
 
 def send_stock_email():
-
-    print("Fetching stock data...")
     content = get_stock_summary()
 
     email = EmailMessage()
     email["From"]    = SENDER
-    email["To"]      = RECEIVER
-    email["Subject"] = "📈 Your Daily Stock News"
-
-    email.set_content(content)  # replace with real news later
+    email["To"]      = ", ".join(RECEIVER.split(","))
+    email["Subject"] = "📈 Your Daily Stock Update"
+    email.set_content(content)
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
         smtp.login(SENDER, PASSWORD)
         smtp.send_message(email)
 
-    print("Email sent!")
+    print("Email sent successfully!")
 
-schedule.every().day.at("17:00").do(send_stock_email)
-
-print("Scheduler running... waiting for time ")
-
-while True:
-    schedule.run_pending()
-    time.sleep(30)
+send_stock_email()
